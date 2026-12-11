@@ -1,18 +1,23 @@
 <?php
 
-namespace App;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
 class Ohlc extends Model
 {
     /**
-     * The attributes that are mass assignable.
+     * The primary key for the model.
      *
-     * @var array
+     * @var string
      */
     protected $primaryKey = 'ohlc_id';
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'symbol_id', 'open', 'high', 'low', 'close', 'uts', 'utc',
     ];

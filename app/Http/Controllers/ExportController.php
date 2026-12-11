@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Ohlc;
+use App\Models\Ohlc;
 use GuzzleHttp\Client;
-use Illuminate\Support\Facades\Request;
-
+use Illuminate\Http\Request;
 
 class ExportController extends Controller
 {
@@ -19,34 +18,35 @@ class ExportController extends Controller
 
     public function getLatestOhlcs(Request $request)
     {
-        //that's how you access an object
-        //\Log::debug($request::all());
-        $id = $request::all()['id'];
-        //\Log::debug($id);
-        $client = new Client();
-        $ohlc = new Ohlc();
+        $id = $request->all()['id'];
 
-        //truncate last data
-        $ohlc::truncate();
-        $response = $client->request('GET', 'https://fcsapi.com/api-v2/forex/history?id=' . $id . '&period=1h&access_key=qrmAi7AFwIOn5CqO9Ct3cv3pOMGrWIIpBE0KjqbO0Qh9DjwQwV');
+        // Resolved through the container so tests can swap in a mocked client.
+        $client = app(Client::class);
+
+        // truncate last data
+        Ohlc::truncate();
+
+        $response = $client->request('GET', 'https://fcsapi.com/api-v2/forex/history', [
+            'query' => [
+                'id' => $id,
+                'period' => '1h',
+                'access_key' => config('services.fcsapi.key'),
+            ],
+        ]);
 
         $data = json_decode($response->getBody()->getContents(), true)['response'];
-        // $data2 = $response->getBody()->getContents();
-        // $flight->fill(['name' => 'Flight 22']);
 
         foreach ($data as $row) {
-            // \Log::debug($row);
-            $ohlc::create([
+            Ohlc::create([
                 'symbol_id' => $id,
                 'open' => $row['o'],
                 'high' => $row['h'],
                 'low' => $row['l'],
                 'close' => $row['c'],
                 'uts' => $row['t'],
-                'utc' => $row['tm']
+                'utc' => $row['tm'],
             ]);
         }
-
 
         return response()->json(200)->header('Content-Type', 'application/json');
     }

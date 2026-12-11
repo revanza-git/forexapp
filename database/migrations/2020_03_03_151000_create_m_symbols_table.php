@@ -1,18 +1,17 @@
 <?php
 
-use Carbon\Carbon;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class CreateMSymbolsTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('m_symbols', function (Blueprint $table) {
             $table->bigIncrements('m_symbols_id');
@@ -22,23 +21,19 @@ class CreateMSymbolsTable extends Migration
         });
 
         // Insert some stuff
-        DB::table('m_symbols')->insert(
-            array(
-                'symbol_id' => 1,
-                'symbol_name' => 'EUR/USD',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            )
-        );
+        DB::table('m_symbols')->insert([
+            'symbol_id' => 1,
+            'symbol_name' => 'EUR/USD',
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('m_symbols');
     }
-}
+};

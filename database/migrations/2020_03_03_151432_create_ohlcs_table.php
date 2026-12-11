@@ -4,9 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateOhlcsTable extends Migration
+return new class extends Migration
 {
-
     // "symbol": "EUR/USD",
     // "candle": {
     //    "o": "1.1118", // Open
@@ -19,10 +18,8 @@ class CreateOhlcsTable extends Migration
 
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::create('ohlcs', function (Blueprint $table) {
             $table->bigIncrements('ohlc_id');
@@ -36,18 +33,16 @@ class CreateOhlcsTable extends Migration
             $table->timestamps();
         });
 
-        Schema::table('ohlcs', function ($table) {
+        Schema::table('ohlcs', function (Blueprint $table) {
             $table->foreign('symbol_id')->references('symbol_id')->on('m_symbols')->onUpdate('cascade');
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('ohlcs');
     }
-}
+};
